@@ -68,30 +68,66 @@ ax2.legend(h1 + h2, l1 + l2, frameon=False, fontsize=8.5, loc="upper center", bb
 for sp in ("top", "right"): ax2.spines[sp].set_visible(False)
 plt.tight_layout(); plt.savefig(OUT + "fig_certificate.png", bbox_inches="tight", pad_inches=0.05); plt.close()
 
-# map of results over gamma
+# map of results over gamma (broken axis: -3.5 <= gamma <= 5.5 and 28 <= gamma <= 46)
+from matplotlib.patches import Patch
 gE = 8 + 4*np.sqrt(110/3)
-fig, ax = plt.subplots(figsize=(8.6, 3.0), dpi=220)
-def bar(y, a, b, col, txt=None, tc="k", h=0.34):
+r3, r19 = 2*np.sqrt(3), np.sqrt(19)
+C_TWO, C_MAX = "#f4a259", "#2a9d8f"
+C_DARK, C_MED, C_LIGHT, C_UNK, C_GROW = "#1f7a6e", "#5fbfb2", "#b8e3dd", "#e6e6e6", "#e63946"
+yT, yE, h = 1.6, 0.6, 0.34
+
+fig, (axL, axR) = plt.subplots(1, 2, figsize=(7.4, 3.3), dpi=220, sharey=True,
+                               gridspec_kw={"width_ratios": [10, 17], "wspace": 0.05})
+
+def bar(ax, y, a, b, col):
     ax.add_patch(plt.Rectangle((a, y - h/2), b - a, h, color=col, lw=0))
-    if txt: ax.text((a + b)/2, y, txt, ha="center", va="center", fontsize=8.2, color=tc)
-yT, yE = 1.6, 0.6
-bar(yT, -3, -0.12, "#f4a259"); bar(yT, 0.12, 46, "#f4a259", r"two solutions can move apart (Theorems A--D)")
-ax.plot([0], [yT], marker="o", ms=8, color="#2a9d8f", mec="k", zorder=5)
-ax.text(-0.3, yT + 0.3, "Maxwell: contraction", ha="right", fontsize=8, color="#1d6f65")
-bar(yE, -3, 2, "#2a9d8f"); bar(yE, 2, 2*np.sqrt(3), "#7ccfc4"); bar(yE, 2*np.sqrt(3), np.sqrt(19), "#b8e3dd")
-bar(yE, np.sqrt(19), gE, "#e6e6e6", "sign of $\\mathcal{S}$ unknown", tc="0.3")
-bar(yE, gE, 46, "#e63946", "$W_2(f_t,M)$ can grow (E)", tc="w")
-ax.text(-0.5, yE - 0.36, r"$\mathcal{S}\leq 0$ (F)", fontsize=8.2, ha="center", color="#1d6f65")
-for x, lab in [(2, "$2$"), (2*np.sqrt(3), r"$2\sqrt3$"), (np.sqrt(19), r"$\sqrt{19}$"), (gE, r"$\gamma_E$")]:
-    ax.plot([x, x], [yE - 0.2, yE + 0.2], color="k", lw=0.8)
-ax.text(4.8, yE + 0.3, r"$2$: every $b$;  $2\sqrt{3}$: $b$ constant;  $\sqrt{19}$: Landau", fontsize=7.5, ha="left")
-ax.axvline(1, color="#457b9d", lw=0.8, ls="--"); ax.text(1.3, 2.3, "hard spheres", fontsize=7.5, ha="left", color="#457b9d")
-ax.axvline(-3, color="0.3", lw=0.8)
-ax.set_xlim(-3.5, 46); ax.set_ylim(0, 2.6); ax.set_yticks([yE, yT]); ax.set_yticklabels(["distance to $M$", "two solutions"])
-ax.set_xlabel(r"exponent $\gamma$ of the kinetic factor $|v-v_*|^\gamma$")
-for sp in ("top", "right", "left"): ax.spines[sp].set_visible(False)
-ax.tick_params(axis="y", length=0)
-plt.tight_layout(); plt.savefig(OUT + "fig_map.png", bbox_inches="tight", pad_inches=0.04); plt.close()
+
+for ax in (axL, axR):
+    # two solutions
+    bar(ax, yT, -3, -0.12, C_TWO); bar(ax, yT, 0.12, 46, C_TWO)
+    # distance to M
+    bar(ax, yE, -3, -2, C_MED); bar(ax, yE, -2, 2, C_DARK); bar(ax, yE, 2, r3, C_MED)
+    bar(ax, yE, r3, r19, C_LIGHT); bar(ax, yE, r19, gE, C_UNK); bar(ax, yE, gE, 46, C_GROW)
+
+axL.plot([0], [yT], marker="o", ms=8, color=C_MAX, mec="k", zorder=5)
+axL.annotate("Maxwell:\ncontraction", xy=(0.1, yT + 0.12), xytext=(1.3, yT + 0.4), fontsize=8.2, color="#1d6f65",
+            ha="left", va="center", arrowprops=dict(arrowstyle="-", color="#1d6f65", lw=0.7))
+axL.axvline(1, color="#457b9d", lw=0.8, ls="--")
+axL.text(1.2, 2.5, "hard spheres", fontsize=8.2, ha="left", color="#457b9d")
+for x in (-2, 2, r3, r19):
+    axL.plot([x, x], [yE - 0.2, yE + 0.2], color="k", lw=0.8)
+axR.plot([gE, gE], [yE - 0.2, yE + 0.2], color="k", lw=0.8)
+axR.text(29.0, yT, "two solutions can move apart (Theorems A to D)", ha="left", va="center", fontsize=8.6)
+axR.text(30.0, yE, "sign of $\\mathcal{S}$\nunknown", ha="center", va="center", fontsize=8, color="0.3")
+axR.text((gE + 46)/2, yE, "$W_2(f_t,M)$ can\ngrow (Theorem E)", ha="center", va="center", fontsize=8.2, color="w")
+
+axL.set_xlim(-3.5, 5.5); axR.set_xlim(28, 46)
+axL.set_xticks([-3, -2, 0, 1, 2, r3, r19])
+axL.set_xticklabels(["$-3$", "$-2$", "$0$", "$1$", "$2$", "", ""])
+axL.text(r3, -0.12, r"$2\sqrt{3}$", ha="center", va="top", fontsize=8, transform=axL.get_xaxis_transform())
+axL.text(r19 + 0.15, -0.12, r"$\sqrt{19}$", ha="left", va="top", fontsize=8, transform=axL.get_xaxis_transform())
+axR.set_xticks([30, gE, 40, 45])
+axR.set_xticklabels(["$30$", r"$\gamma_E$", "$40$", "$45$"])
+axL.set_ylim(0, 2.6); axL.set_yticks([yE, yT]); axL.set_yticklabels(["distance to $M$", "two solutions"])
+axL.axvline(-3, color="0.3", lw=0.8)
+for sp in ("top", "right"):
+    axL.spines[sp].set_visible(False); axR.spines[sp].set_visible(False)
+axL.spines["left"].set_visible(False); axR.spines["left"].set_visible(False)
+axL.tick_params(axis="y", length=0); axR.tick_params(axis="y", length=0)
+d = 0.015
+kw = dict(color="k", lw=0.8, clip_on=False)
+axL.plot([1 - d, 1 + d], [-2*d, 2*d], transform=axL.transAxes, **kw)
+axR.plot([-d/2, d/2], [-2*d, 2*d], transform=axR.transAxes, **kw)
+fig.text(0.56, 0.02, r"exponent $\gamma$ of the kinetic factor $|v-v_*|^\gamma$ (axis broken between $5.5$ and $28$)",
+         ha="center", fontsize=10)
+handles = [Patch(color=C_DARK, label=r"every $b$ with $A_2<\infty$"),
+           Patch(color=C_MED, label=r"constant $b$, inverse-power forces, Landau"),
+           Patch(color=C_LIGHT, label=r"Landau")]
+fig.legend(handles=handles, loc="upper center", ncol=3, frameon=False, fontsize=8.2,
+           bbox_to_anchor=(0.56, 1.02), handlelength=1.2, columnspacing=1.0,
+           title=r"$\mathcal{S}\leq0$ (Theorem F) for", title_fontsize=8.2)
+fig.subplots_adjust(left=0.15, right=0.99, bottom=0.2, top=0.8)
+plt.savefig(OUT + "fig_map.png", bbox_inches="tight", pad_inches=0.04); plt.close()
 
 # q_min(gamma)
 g = np.linspace(-3, 60, 800)
