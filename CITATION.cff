@@ -5,6 +5,16 @@ authors:
   - family-names: Bhattacharjee
     given-names: Deep
     orcid: "https://orcid.org/0000-0003-0466-750X"
+    email: d.bhattacharjee@erl-forschung.de
+  - family-names: Sadhu
+    given-names: Riddhima
+    orcid: "https://orcid.org/0000-0002-9698-2365"
+  - family-names: Singha Roy
+    given-names: Sanjeevan
+    orcid: "https://orcid.org/0000-0002-6148-1421"
 type: article
-version: "2.0.0"
+doi: 10.83249/817d-s559
+url: "https://www.alphaxiv.org/abs/2612.only-maxwell-molecules-contract-wasserstein-distance"
+version: "3.0.0"
+date-released: 2026-12-27
 license: MIT
