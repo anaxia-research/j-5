@@ -14,6 +14,7 @@ Tanaka's theorem states that the quadratic Wasserstein distance W2 between two s
 
 ## Contents
 
+- `paper/`: the LaTeX source (`main.tex`, `figures/`) and the PDF of the paper.
 - `code/`: scripts that draw the figures of the paper; they play no role in the proofs.
 
 ## Citation
